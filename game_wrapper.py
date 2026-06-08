@@ -7,7 +7,15 @@ if sys.platform.startswith('linux'):
     os.environ['GDK_BACKEND'] = 'x11'
     os.environ['WEBKIT_DISABLE_DMABUF_RENDERER'] = '1'
 
-import webview
+try:
+    import webview
+except Exception as e:
+    print(f"\n[FEHLER] pywebview konnte nicht geladen werden: {e}")
+    if 'webkit' in str(e).lower() or 'gtk' in str(e).lower():
+        print("\nAuf Linux fehlt eine System-Bibliothek. Bitte installieren:")
+        print("  sudo apt update && sudo apt install libwebkit2gtk-4.1-0")
+        print("  oder: sudo apt install libwebkit2gtk-4.0-0")
+    import sys; sys.exit(1)
 
 
 def get_scores_path():

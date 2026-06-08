@@ -9,103 +9,58 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  build:
-    name: Build auf ${{ matrix.artifact_name }}
+  # Job 1: Windows und macOS (Native Runner)
+  build-os:
+    name: Build ${{ matrix.artifact_name }}
     runs-on: ${{ matrix.os }}
-    container: ${{ matrix.container }}
     strategy:
       fail-fast: false
       matrix:
         include:
           - os: windows-latest
             artifact_name: Windows
-            container: ''
           - os: macos-latest
             artifact_name: Mac_Silicon
-            container: ''
           - os: macos-latest
             artifact_name: Mac_Intel
-            container: ''
-          - os: ubuntu-latest
-            artifact_name: Linux
-            container: 'ubuntu:24.04'
-
     steps:
-      - name: Git im Container installieren (Nur Linux)
-        if: matrix.artifact_name == 'Linux'
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.10' }
+
+      - name: Abhängigkeiten installieren (Windows / Mac Silicon)
+        if: matrix.artifact_name != 'Mac_Intel'
         run: |
-          apt-get update
-          DEBIAN_FRONTEND=noninteractive apt-get install -y git ca-certificates
-
-      - name: Code auschecken
-        uses: actions/checkout@v4
-
-      - name: Python installieren (Nicht-Linux)
-        if: matrix.artifact_name != 'Linux'
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.10'
-
-      - name: System-Pakete installieren (Nur Linux)
-        if: matrix.artifact_name == 'Linux'
-        run: |
-          DEBIAN_FRONTEND=noninteractive apt-get install -y \
-            python3 python3-pip python3-venv python3-dev \
-            python3-gi python3-gi-cairo python3-cairo \
-            gir1.2-gtk-3.0 gir1.2-webkit2-4.1 \
-            libgtk-3-0 libwebkit2gtk-4.1-0 \
-            zip binutils
-
-      - name: Abhängigkeiten installieren (Linux)
-        if: matrix.artifact_name == 'Linux'
-        run: |
-          python3 -m venv --system-site-packages /opt/buildenv
-          /opt/buildenv/bin/pip install --no-cache-dir -r requirements.txt
-
-      - name: Abhängigkeiten installieren (Nicht-Linux)
-        if: matrix.artifact_name != 'Linux'
-        run: |
-          python -m pip install --upgrade pip
+          pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: PyInstaller Build (Mac Intel)
+      - name: Abhängigkeiten installieren (Mac Intel)
         if: matrix.artifact_name == 'Mac_Intel'
         run: |
+          arch -x86_64 pip install --upgrade pip
           arch -x86_64 pip install -r requirements.txt --force-reinstall
-          arch -x86_64 pyinstaller --noconsole --name game --add-data "src:src" game_wrapper.py
 
-      - name: PyInstaller Build (Linux)
-        if: matrix.artifact_name == 'Linux'
-        run: |
-          /opt/buildenv/bin/pyinstaller --noconsole --name game \
-            --hidden-import gi --hidden-import bottle \
-            --collect-submodules gi \
-            --add-data "src:src" \
-            game_wrapper.py
-
-      - name: PyInstaller Build (Windows)
+      - name: Build (Windows)
         if: matrix.artifact_name == 'Windows'
         run: pyinstaller --noconsole --name game --add-data "src;src" game_wrapper.py
 
-      - name: PyInstaller Build (Mac Silicon)
+      - name: Build (Mac Silicon)
         if: matrix.artifact_name == 'Mac_Silicon'
         run: pyinstaller --noconsole --name game --add-data "src:src" game_wrapper.py
 
-      - name: Executable-Bit setzen (Nicht-Windows)
+      - name: Build (Mac Intel)
+        if: matrix.artifact_name == 'Mac_Intel'
+        run: arch -x86_64 pyinstaller --noconsole --name game --add-data "src:src" game_wrapper.py
+
+      - name: Executable-Bit setzen
         if: matrix.os != 'windows-latest'
         run: chmod +x dist/game/game || true
 
       - name: ZIP erstellen
-        shell: bash
-        run: |
-          if [[ "${{ matrix.artifact_name }}" == "Linux" ]]; then
-            /opt/buildenv/bin/python -c "import shutil; shutil.make_archive('Asteroids-${{ matrix.artifact_name }}', 'zip', 'dist/game')"
-          else
-            python -c "import shutil; shutil.make_archive('Asteroids-${{ matrix.artifact_name }}', 'zip', 'dist/game')"
-          fi
+        run: python -c "import shutil; shutil.make_archive('Asteroids-${{ matrix.artifact_name }}', 'zip', 'dist/game')"
 
       - name: Artifact hochladen
         uses: actions/upload-artifact@v4
@@ -114,10 +69,46 @@ jobs:
           path: Asteroids-${{ matrix.artifact_name }}.zip
           retention-days: 7
 
+  # Job 2: Linux (Dedizierter Container)
+  build-linux:
+    name: Build Linux
+    runs-on: ubuntu-latest
+    container: ubuntu:26.04
+    steps:
+      - name: System-Pakete installieren
+        run: |
+          apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y \
+            git python3 python3-pip python3-venv python3-dev \
+            python3-gi python3-gi-cairo python3-cairo \
+            gir1.2-gtk-3.0 gir1.2-webkit2-4.0 gir1.2-webkit2-4.1 \
+            libgtk-3-0 libwebkit2gtk-4.0-0 libwebkit2gtk-4.1-0 \
+            zip binutils
+      - uses: actions/checkout@v4
+      - name: Abhängigkeiten installieren
+        run: |
+          python3 -m venv --system-site-packages /opt/buildenv
+          /opt/buildenv/bin/pip install --upgrade pip
+          /opt/buildenv/bin/pip install --no-cache-dir -r requirements.txt
+      - name: PyInstaller Build (Linux)
+        run: |
+          /opt/buildenv/bin/pyinstaller --noconsole --name game \
+            --hidden-import gi --hidden-import bottle \
+            --collect-submodules gi \
+            --add-data "src:src" \
+            game_wrapper.py
+      - run: chmod +x dist/game/game
+      - run: /opt/buildenv/bin/python -c "import shutil; shutil.make_archive('Asteroids-Linux', 'zip', 'dist/game')"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Asteroids-Linux
+          path: Asteroids-Linux.zip
+          retention-days: 7
+
+  # Job 3: Release (Nachdem alle Builds fertig sind)
   release:
     name: GitHub Release erstellen
     runs-on: ubuntu-latest
-    needs: build
+    needs: [build-os, build-linux]
     if: startsWith(github.ref, 'refs/tags/')
     permissions:
       contents: write
@@ -126,8 +117,7 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           path: artifacts/
-
-      - name: Release erstellen und Assets hochladen
+      - name: Release erstellen
         uses: softprops/action-gh-release@v2
         with:
           files: artifacts/**/*.zip
