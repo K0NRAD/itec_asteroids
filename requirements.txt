@@ -1,5 +1,5 @@
 # setuptools<69 required for pyinstaller compatibility with older hooks
 setuptools<69.0.0
-pywebview>=4.4,<6.0
+pywebview>=5.0,<6.0
 pyinstaller>=6.0,<7.0
 bottle>=0.12,<1.0
