@@ -68,10 +68,10 @@ export class GameOverScene extends Scene {
     }
 
     saveAndContinue() {
-        // Highscore über die Game-API speichern
-        this.game.saveHighScore(this.playerName, this.score, this.timeString);
-        // Zur Highscore-Szene wechseln
-        this.game.changeScene(new HighscoreScene(this.game));
+        const savePromise = this.game.saveHighScore(this.playerName, this.score, this.timeString);
+        Promise.resolve(savePromise).then(() => {
+            this.game.changeScene(new HighscoreScene(this.game));
+        });
     }
 
     draw(ctx) {

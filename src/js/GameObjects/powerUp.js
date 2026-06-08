@@ -34,8 +34,8 @@ export class PowerUp extends GameObject {
     }
 
     update(deltaTime) {
-        this.x += this.velocity.x;
-        this.y += this.velocity.y;
+        this.x += this.velocity.x * deltaTime;
+        this.y += this.velocity.y * deltaTime;
         this.pulse = Math.sin(Date.now() * 0.005) * 3;
 
         // PowerUp despawnen nach 5 Sekunden

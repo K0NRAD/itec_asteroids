@@ -60,7 +60,5 @@ export class Laser extends GameObject {
         ctx.lineTo(endX, endY);
         ctx.stroke();
         ctx.shadowBlur = 0;
-
-        this.drawCollisionRadius(ctx);
     }
 }

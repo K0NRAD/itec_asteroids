@@ -100,7 +100,6 @@ export class LedManager {
 
     clearAll() {
         for (let seg = 0; seg <= 5; seg++) this.sendEffect({ chain: 'A', type: 'solid', segment: seg, color: { r: 0, g: 0, b: 0 }, priority: 3 });
-        for (let seg = 0; seg <= 2; seg++) this.sendEffect({ chain: 'B', type: 'solid', segment: seg, color: { r: 0, g: 0, b: 0 }, priority: 3 });
     }
 
     onGameStart() {
@@ -122,30 +121,12 @@ export class LedManager {
 }
 
 LedManager.EVENTS = {
-    pacman_pill: [{ cmd: 'effect', chain: 'A', type: 'chase', segment: 1, color: {r:255,g:215,b:0}, speed: 40, length: 5, repeat: 1, priority: 2 }],
-    pacman_powerpill: [{ cmd: 'effect', chain: 'A', type: 'pulse', segment: 99, color: {r:0,g:0,b:255}, speed: 15, repeat: -1, priority: 2 }],
-    pacman_ghost: [{ cmd: 'effect', chain: 'A', type: 'sparkle', segment: 99, color: {r:255,g:255,b:255}, speed: 50, repeat: 3, priority: 2 }],
-    pacman_fruit: [{ cmd: 'effect', chain: 'A', type: 'sparkle', segment: 0, color: {r:255,g:140,b:0}, speed: 50, repeat: 5, priority: 2 }],
-    pacman_level: [{ cmd: 'effect', chain: 'A', type: 'wipe', segment: 99, color: {r:255,g:215,b:0}, speed: 30, repeat: 1, priority: 3 }],
-    pacman_death: [{ cmd: 'effect', chain: 'A', type: 'blink', segment: 99, color: {r:255,g:0,b:0}, speed: 150, repeat: 3, priority: 3 }],
-    pacman_gameover: [{ cmd: 'effect', chain: 'A', type: 'fill', segment: 99, color: {r:255,g:0,b:0}, speed: 100, repeat: 1, priority: 3 }],
-    si_alien: [{ cmd: 'effect', chain: 'A', type: 'sparkle', segment: 99, color: {r:0,g:255,b:0}, speed: 50, repeat: 5, priority: 2 }],
-    si_ufo_appear: [{ cmd: 'effect', chain: 'A', type: 'chase', segment: 0, color: {r:0,g:255,b:255}, speed: 30, length: 6, repeat: 3, priority: 2 }],
-    si_ufo_hit: [{ cmd: 'effect', chain: 'A', type: 'sparkle', segment: 0, color: {r:0,g:255,b:255}, speed: 50, repeat: 8, priority: 2 }],
-    si_bunker: [{ cmd: 'effect', chain: 'A', type: 'pulse', segment: 5, color: {r:255,g:140,b:0}, speed: 40, repeat: 2, priority: 2 }],
-    si_wave: [{ cmd: 'effect', chain: 'A', type: 'wipe', segment: 99, color: {r:0,g:255,b:0}, speed: 30, repeat: 1, priority: 3 }],
-    si_death: [{ cmd: 'effect', chain: 'A', type: 'blink', segment: 99, color: {r:255,g:0,b:0}, speed: 150, repeat: 2, priority: 3 }],
-    si_gameover: [{ cmd: 'effect', chain: 'A', type: 'fill', segment: 99, color: {r:255,g:0,b:0}, speed: 100, repeat: 1, priority: 3 }],
     ast_small: [{ cmd: 'effect', chain: 'A', type: 'sparkle', segment: 99, color: {r:255,g:255,b:255}, speed: 50, repeat: 2, priority: 2 }],
     ast_life: [{ cmd: 'effect', chain: 'A', type: 'chase', segment: 99, color: {r:255,g:215,b:0}, speed: 40, length: 10, repeat: 1, priority: 3 }],
     ast_large: [{ cmd: 'effect', chain: 'A', type: 'sparkle', segment: 99, color: {r:255,g:255,b:255}, speed: 50, repeat: 4, priority: 2 }],
     ast_level: [{ cmd: 'effect', chain: 'A', type: 'rainbow', segment: 99, color: {r:0,g:0,b:0}, speed: 20, repeat: 2, priority: 3 }],
     ast_death: [{ cmd: 'effect', chain: 'A', type: 'blink', segment: 99, color: {r:255,g:0,b:0}, speed: 150, repeat: 3, priority: 3 }],
     ast_gameover: [{ cmd: 'effect', chain: 'A', type: 'wipe', segment: 99, color: {r:255,g:0,b:0}, speed: 100, repeat: 1, priority: 3 }],
-    sys_start_pacman: [{ cmd: 'effect', chain: 'A', type: 'scanner', segment: 99, color: {r:255,g:215,b:0}, speed: 20, repeat: 1, priority: 3 }],
-    sys_start_si: [{ cmd: 'effect', chain: 'A', type: 'wipe', segment: 99, color: {r:0,g:255,b:0}, speed: 20, repeat: 1, priority: 3 }],
-    sys_start_ast: [{ cmd: 'effect', chain: 'A', type: 'wipe', segment: 99, color: {r:0,g:255,b:255}, speed: 20, repeat: 1, priority: 3 }],
-    sys_end: [{ cmd: 'attract', state: 'resume' }],
     sys_highscore: [{ cmd: 'effect', chain: 'A', type: 'rainbow', segment: 99, color: {r:0,g:0,b:0}, speed: 15, repeat: 3, priority: 3 }],
     sys_coin: [{ cmd: 'effect', chain: 'A', type: 'sparkle', segment: 0, color: {r:255,g:215,b:0}, speed: 60, repeat: 5, priority: 2 }]
 };

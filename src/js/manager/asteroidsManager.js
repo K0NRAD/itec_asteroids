@@ -2,82 +2,73 @@ import { Asteroid } from "../GameObjects/asteroid.js"
 
 export class AsteroidManager {
     constructor(canvasWidth, canvasHeight, objectList, scene) {
+        this.canvasWidth  = canvasWidth;
         this.canvasHeight = canvasHeight;
-        this.canvasWidth = canvasWidth;
-        this.objectList = objectList;
-        this.scene = scene;
+        this.objectList   = objectList;
+        this.scene        = scene;
 
         this.timeSinceLastSpawnCheck = 0;
-        this.spawnInterval = 10;
-
-        this.checkAndSpawn();
+        this.spawnInterval           = 10;
     }
 
     update(deltaTime) {
         this.timeSinceLastSpawnCheck += deltaTime;
 
         if (this.timeSinceLastSpawnCheck >= this.spawnInterval) {
-            this.checkAndSpawn();
+            this._checkAndTopUp();
             this.timeSinceLastSpawnCheck = 0;
         }
     }
 
-    checkAndSpawn() {
-        const currentTimer = this.scene.gameTimer;
-        const targetAmount = Math.floor(this.getAmountToSpawn(currentTimer));
-        const currentAmount = this.objectList.getAsteroids().length;
+    _checkAndTopUp() {
+        const target  = Math.floor(this._targetAsteroidCount(this.scene.gameTimer));
+        const current = this.objectList.getAsteroids().length;
 
-        if (currentAmount < targetAmount) {
-            const amountToSpawn = targetAmount - currentAmount;
-            this.initAstroids(amountToSpawn);
+        if (current < target) {
+            this.spawnAsteroids(target - current);
         }
     }
 
-    getAmountToSpawn(currentTime) {
+    _targetAsteroidCount(elapsedSeconds) {
         const growthRate = 0.5;
-        const startAmount = 5;
-        const maxAsteroids = 40;
-
-        return Math.min(growthRate * currentTime + startAmount, maxAsteroids);
+        const startCount = 5;
+        const maxCount   = 40;
+        return Math.min(growthRate * elapsedSeconds + startCount, maxCount);
     }
 
-    initAstroids(amount) {
-        const centerX = this.canvasWidth / 2;
-        const centerY = this.canvasHeight / 2;
+    spawnAsteroids(amount) {
+        const centerX     = this.canvasWidth  / 2;
+        const centerY     = this.canvasHeight / 2;
         const spawnMargin = 80;
 
         for (let i = 0; i < amount; i++) {
-            let x, y;
-            const side = Math.floor(Math.random() * 4);
-
-            switch (side) {
-                case 0: x = Math.random() * this.canvasWidth;  y = -spawnMargin; break;
-                case 1: x = this.canvasWidth + spawnMargin;    y = Math.random() * this.canvasHeight; break;
-                case 2: x = Math.random() * this.canvasWidth;  y = this.canvasHeight + spawnMargin; break;
-                case 3: x = -spawnMargin;                      y = Math.random() * this.canvasHeight; break;
-            }
-
+            const [x, y] = this._randomEdgePosition(spawnMargin);
             this.objectList.add(new Asteroid(x, y, 3, centerX, centerY));
         }
     }
 
-    spawnNewAstroids(destroyedAsteroid) {
-        if (this.scene && this.scene.game && this.scene.game.led) {
-            const eventKey = destroyedAsteroid.size === 1 ? 'ast_small' : 'ast_large';
-            this.scene.game.led.triggerEvent(eventKey);
+    _randomEdgePosition(margin) {
+        switch (Math.floor(Math.random() * 4)) {
+            case 0: return [Math.random() * this.canvasWidth,  -margin];
+            case 1: return [this.canvasWidth  + margin,        Math.random() * this.canvasHeight];
+            case 2: return [Math.random() * this.canvasWidth,  this.canvasHeight + margin];
+            default: return [-margin,                          Math.random() * this.canvasHeight];
         }
+    }
+
+    spawnFragments(destroyedAsteroid) {
+        const eventKey = destroyedAsteroid.size === 1 ? 'ast_small' : 'ast_large';
+        this.scene.game.led?.triggerEvent(eventKey);
 
         const nextSize = destroyedAsteroid.size - 1;
+        if (nextSize <= 0) return;
 
-        if (nextSize > 0) {
-            const count = destroyedAsteroid.size === 3 ? 2 : 3;
-
-            for (let i = 0; i < count; i++) {
-                const spawnOffset = destroyedAsteroid.baseRadius * 0.5;
-                const offsetX = (Math.random() - 0.5) * spawnOffset;
-                const offsetY = (Math.random() - 0.5) * spawnOffset;
-                this.objectList.add(new Asteroid(destroyedAsteroid.x + offsetX, destroyedAsteroid.y + offsetY, nextSize));
-            }
+        const count = destroyedAsteroid.size === 3 ? 2 : 3;
+        for (let i = 0; i < count; i++) {
+            const offset = destroyedAsteroid.baseRadius * 0.5;
+            const x = destroyedAsteroid.x + (Math.random() - 0.5) * offset;
+            const y = destroyedAsteroid.y + (Math.random() - 0.5) * offset;
+            this.objectList.add(new Asteroid(x, y, nextSize));
         }
     }
 }

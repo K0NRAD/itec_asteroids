@@ -20,14 +20,9 @@ export class HighscoreScene extends Scene {
 
         if (window.pywebview) loadScores();
         else window.addEventListener('pywebviewready', loadScores);
-
-        this.keydownHandler = (e) => this.handleKeyDown(e);
-        window.addEventListener('keydown', this.keydownHandler);
     }
 
-    onDestroy() {
-        window.removeEventListener('keydown', this.keydownHandler);
-    }
+    onDestroy() {}
 
     draw(ctx) {
         ctx.fillStyle = "black";

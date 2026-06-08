@@ -62,22 +62,6 @@ export class Asteroid extends GameObject {
         this.rotation += this.rotationSpeed * deltaTime;
     }
 
-    onDestroy() {
-        const fragments = [];
-        const nextSize = this.size - 1;
-
-        if (nextSize > 0) {
-            const count = this.size === 3 ? 2 : 3;
-            for (let i = 0; i < count; i++) {
-                const spawnOffset = this.baseRadius * 0.5;
-                const offsetX = (Math.random() - 0.5) * spawnOffset;
-                const offsetY = (Math.random() - 0.5) * spawnOffset;
-                fragments.push(new Asteroid(this.x + offsetX, this.y + offsetY, nextSize));
-            }
-        }
-        return fragments;
-    }
-
     draw(ctx) {
         ctx.strokeStyle = "white";
         ctx.lineWidth = this.size;

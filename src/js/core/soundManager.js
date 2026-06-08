@@ -1,5 +1,20 @@
 export class SoundManager {
     constructor() {
+        this._unlocked = false;
+        this._pendingLoops = new Set();
+
+        const unlock = () => {
+            if (this._unlocked) return;
+            this._unlocked = true;
+            window.removeEventListener('keydown', unlock);
+            window.removeEventListener('mousedown', unlock);
+            this._pendingLoops.forEach(name => this.playLoop(name));
+            this._pendingLoops.clear();
+        };
+        window.addEventListener('keydown', unlock);
+        window.addEventListener('mousedown', unlock);
+        window._unlockAudio = unlock;
+
         this.sounds = {
             fire:       this._load('fire.mp3'),
             thrust:     this._load('thrust.mp3'),
@@ -41,7 +56,6 @@ export class SoundManager {
 
     play(name) {
         const sound = this.sounds[name];
-        console.log("######"+JSON.stringify(sound));
         if (!sound) return;
         sound.currentTime = 0;
         sound.play().catch(() => {});
@@ -50,8 +64,11 @@ export class SoundManager {
     playLoop(name) {
         const sound = this.sounds[name];
         if (!sound || !sound.paused) return;
-        console.log(`playLoop(): ${name}`);
-        sound.play().catch((error) => {console.log(error)});
+        if (!this._unlocked) {
+            this._pendingLoops.add(name);
+            return;
+        }
+        sound.play().catch(() => {});
     }
 
     stopLoop(name) {

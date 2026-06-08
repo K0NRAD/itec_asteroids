@@ -1,19 +1,20 @@
 export class InputHandler {
     constructor() {
-        this.keys = {}; // Speichert true/false für Tastencodes
+        this.keys = {};
 
-        // Event Listener binden
-        window.addEventListener('keydown', (e) => {
-            this.keys[e.code] = true;
-        });
+        this._onKeyDown = (e) => { this.keys[e.code] = true; };
+        this._onKeyUp   = (e) => { this.keys[e.code] = false; };
 
-        window.addEventListener('keyup', (e) => {
-            this.keys[e.code] = false;
-        });
+        window.addEventListener('keydown', this._onKeyDown);
+        window.addEventListener('keyup',   this._onKeyUp);
     }
 
-    // Prüft, ob eine Taste gerade gehalten wird
     isDown(code) {
-        return !!this.keys[code]; // Gibt true zurück, wenn Taste gedrückt
+        return !!this.keys[code];
+    }
+
+    destroy() {
+        window.removeEventListener('keydown', this._onKeyDown);
+        window.removeEventListener('keyup',   this._onKeyUp);
     }
 }

@@ -66,9 +66,7 @@ export class MenuScene extends Scene {
             );
         }
 
-        console.log( JSON.stringify(this.game.sound));
         this.game.sound?.playLoop('menuMusic');
-        console.log("############");
     }
 
     onDestroy() {
