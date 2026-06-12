@@ -68,7 +68,7 @@ export class HighscoreScene extends Scene {
     }
 
     handleKeyDown(e) {
-        if (e.key === ' '|| e.key === "Escape" || e.key === "Backspace") {
+        if (e.key === 'Enter') {
             this.game.changeScene(new MenuScene(this.game));
         }
     }

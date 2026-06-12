@@ -47,7 +47,7 @@ export class Game {
 
     _onKeyDown(e) {
         this.lastInputTime = Date.now();
-        if (e.key === 'q' || e.key === 'Q' || e.key === 'Escape') {
+        if (e.key === 'Backspace') {
             this._quit();
             return;
         }
