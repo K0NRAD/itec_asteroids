@@ -35,7 +35,7 @@ jobs:
             container: ''
           - os: ubuntu-latest
             artifact_name: Linux
-            container: 'ubuntu:24.04'
+            container: 'ubuntu:26.04'
 
     steps:
       - name: Git im Container installieren (Nur Linux)
@@ -122,7 +122,7 @@ jobs:
   build-linux-prerelease:
     name: Build auf Linux (Pre-Release)
     runs-on: ubuntu-latest
-    container: 'ubuntu:24.04'
+    container: 'ubuntu:26.04'
     if: startsWith(github.ref, 'refs/heads/feature/')
 
     steps:
